@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#145c58">
+  <title>Kurulum Kontrol Listesi</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17211f;
+      --muted: #5a6763;
+      --line: #d9e0dc;
+      --paper: #ffffff;
+      --wash: #f4f7f5;
+      --brand: #145c58;
+      --brand-2: #0f766e;
+      --ok: #20734d;
+      --warn: #a15c12;
+      --danger: #a33b3b;
+      --blue: #2f5f9f;
+      --shadow: 0 14px 32px rgba(16, 34, 32, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--wash);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(244, 247, 245, .96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 16px 12px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.12;
+    }
+
+    .status-pill {
+      min-width: 76px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #e8f3ef;
+      color: var(--brand);
+      text-align: center;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress-wrap {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .progress-track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #dce5e1;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), #54a05d);
+      transition: width .2s ease;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .setup-panel {
+      padding: 14px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    label.field {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .field input, .field textarea, .search {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfb;
+      color: var(--ink);
+      padding: 10px 11px;
+      outline: 0;
+    }
+
+    .field textarea {
+      min-height: 70px;
+      resize: vertical;
+      text-transform: none;
+      font-weight: 400;
+    }
+
+    .field input:focus, .field textarea:focus, .search:focus {
+      border-color: var(--brand-2);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, .13);
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    .controls {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .tab {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .section {
+      margin-top: 12px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 2px 8px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .section-heading span {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .item-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .check-card {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-left: 5px solid #c7d3ce;
+      border-radius: 8px;
+      background: var(--paper);
+    }
+
+    .check-card.done {
+      border-left-color: var(--ok);
+      background: #fbfdfb;
+    }
+
+    .check-card.checked {
+      border-left-color: var(--blue);
+    }
+
+    .item-title {
+      display: grid;
+      gap: 4px;
+    }
+
+    .item-title small {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .item-title strong {
+      line-height: 1.3;
+    }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #f8faf9;
+      color: var(--muted);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand);
+    }
+
+    .toggle.active.done-toggle {
+      background: #e8f5ee;
+      border-color: #8bc5a9;
+      color: var(--ok);
+    }
+
+    .toggle.active.check-toggle {
+      background: #eaf0fa;
+      border-color: #9bb9e0;
+      color: var(--blue);
+    }
+
+    details {
+      border-top: 1px solid #edf1ef;
+      padding-top: 8px;
+    }
+
+    summary {
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .note {
+      width: 100%;
+      min-height: 64px;
+      margin-top: 8px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+      resize: vertical;
+      background: #fbfcfb;
+    }
+
+    .bottom-actions {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: rgba(244, 247, 245, .96);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .bottom-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .action {
+      min-height: 44px;
+      border-radius: 7px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .action.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .action.warn {
+      color: var(--danger);
+    }
+
+    .empty {
+      display: none;
+      padding: 26px 14px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (min-width: 720px) {
+      .check-card {
+        grid-template-columns: minmax(0, 1fr) 260px;
+        align-items: start;
+      }
+
+      details {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .setup-grid, .tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      h1 {
+        font-size: 19px;
+      }
+
+      .bottom-inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .topbar, .bottom-actions, .controls, details {
+        position: static;
+        display: none;
+      }
+
+      .app-shell {
+        padding-bottom: 0;
+      }
+
+      main {
+        max-width: none;
+      }
+
+      .panel, .check-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="title-row">
+          <h1>Kurulum Kontrol Listesi</h1>
+          <div class="status-pill" id="overallPercent">0%</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+          <span id="progressText">0 / 124</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel setup-panel" aria-label="Kurulum bilgileri">
+        <div class="setup-grid">
+          <label class="field">Kurum
+            <input id="siteName" autocomplete="organization" placeholder="Kurum adı">
+          </label>
+          <label class="field">Şehir
+            <input id="city" autocomplete="address-level2" placeholder="Şehir">
+          </label>
+          <label class="field">Sistem / Seri No
+            <input id="serial" placeholder="Seri no">
+          </label>
+          <label class="field">Tarih
+            <input id="date" type="date">
+          </label>
+          <label class="field">Teknisyen
+            <input id="technician" autocomplete="name" placeholder="Ad soyad">
+          </label>
+          <label class="field">Durum
+            <input id="status" placeholder="Devam ediyor">
+          </label>
+          <label class="field wide">Genel not
+            <textarea id="generalNote" placeholder="Kurulumla ilgili genel notlar"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <div class="controls">
+        <input class="search" id="search" type="search" placeholder="Madde ara">
+        <nav class="tabs" aria-label="Bölüm seçimi" id="tabs"></nav>
+      </div>
+
+      <div id="sections"></div>
+      <div class="panel empty" id="emptyState">Aramaya uyan madde bulunamadı.</div>
+    </main>
+  </div>
+
+  <footer class="bottom-actions">
+    <div class="bottom-inner">
+      <button class="action primary" id="shareBtn" type="button">Paylaş</button>
+      <button class="action" id="printBtn" type="button">Yazdır</button>
+      <button class="action" id="csvBtn" type="button">CSV</button>
+      <button class="action warn" id="resetBtn" type="button">Yeni</button>
+    </div>
+  </footer>
+
+  <script>
+    const checklist = [
+      {
+        id: "exam-room",
+        title: "Exam Room",
+        subtitle: "Yapılacak işler",
+        items: [
+          "SITE READINESS MADDELERINI KONTROL ET",
+          "KABINLERIN VE MAGNETIN ŞOK INDIKATÖRLERINI KONTROL ET",
+          "HELIUM LEVEL MEASUREMENT / MAGNET TEMPERATURE ÖLÇ",
+          "SFB YERINE TAKILACAK",
+          "SFB'YE TAKILACAK FILTRELER TAKILACAK",
+          "GAZ LINELAR TAKILACAK",
+          "RAPID KIT TAKILACAK",
+          "COLDHEAD VE KOMPRESÖR ÇALIŞTIRILACAK",
+          "AIR SHIPMENT KIT SÖKÜLECEK",
+          "SUSPENSION BAR TAKILACAK",
+          "QUENCH PIPE TAKILACAK",
+          "GRADIENT KABLOLARI ÇEKILECEK / SFB'YE BAĞLANACAK",
+          "SINYAL KABLOLARI ÇEKILECEK / SFB'YE BAĞLANACAK",
+          "QUENCH PIPE IZOLASYONU YAPILACAK",
+          "TRANSPORT LOCK PIN SÖKÜLECEK",
+          "MAGNET AYAKLARINDAKI KONTRA SOMUNLAR SIKILACAK",
+          "MAGNET ÜZERINDEKI ŞOK INDIKATÖRLERI SÖKÜLECEK",
+          "RF KABLOSU ÇEKILECEK / SFB'YE BAĞLANACAK",
+          "HOPARLÖR KABLOLARI ÇEKILECEK / SFB'YE BAĞLANACAK"
+        ]
+      },
+      {
+        id: "technical-room",
+        title: "Teknik Oda",
+        subtitle: "Yapılacak işler",
+        items: [
+          "KABINETLER POZISYONLANDIRILACAK",
+          "GMDU / UMDU MAINS BAĞLANTISI YAPILACAK",
+          "LIQUID COMPRESSOR LCC IÇINDEKI BAĞLANTILARI YAPILACAK",
+          "LCC GMDU / UMDU'YA BAĞLANACAK",
+          "GAZ LINELAR YÖNLENDIRILIP KOMPRESÖRE TAKILACAK",
+          "GRADIENT KABLOLARI ÇEKILECEK",
+          "GRADIENT AMP BAĞLANTILARI OMAJ KONTROLÜ YAPILACAK",
+          "SINYAL KABLOLARI ÇEKILECEK",
+          "GRADIENT AMP TOPRAK KABLOSU ÇEKILECEK",
+          "GRADIENT AMP POWER KABLOSU ÇEKILECEK",
+          "RF KABLOSU ÇEKILECEK",
+          "DACC POWER KABLOSU ÇEKILECEK",
+          "SFB POWER KABLOSU ÇEKILECEK",
+          "G.AMP / DACC / SFB POWER KABLOLARI GMDU / UMDU'YA BAĞLANACAK",
+          "GSC G.AMP'A TAKILACAK, KABLOLARI ÇEKILECEK",
+          "TOPRAK KABLOLARI BAĞLANACAK (SFB-EARTH BUS BAR / GMDU-EARTH BUS BAR / KAFES-EARTH BUS BAR)",
+          "SACU KABLOLARI ÇEKILECEK (PWR LCC VE GROUND GMDU VEYA UMDU'YA BAĞLANACAK)",
+          "GC HORTUMU LCC'YE BAĞLANACAK",
+          "GA HORTUMU LCC'YE BAĞLANACAK",
+          "RF HORTUMU LCC'YE BAĞLANACAK",
+          "SACU HORTUMU SACU'YA TAKILACAK",
+          "LCC SECONDARY SECTION FILLING (SU BASILACAK)",
+          "EARTH BONDING / SYSTEM VOLTAJ ÖLÇÜMLERI YAPILACAK"
+        ]
+      },
+      {
+        id: "control-room",
+        title: "Kontrol Odası",
+        subtitle: "Yapılacak işler",
+        items: [
+          "DACC'DAN KONSOLA GELEN KABLOLAR HAZIRLANIP ÇEKILECEK",
+          "OSRS MASAYA VEYA DUVARA TAKILACAK",
+          "POWER SOCKET / USB VE VIDEO EXTENDER OSRS'YE MONTE EDILECEK",
+          "PIL ŞARJ ÜNITESI, KAMERA VE ADAPTÖRÜ OSRS'YE MONTE EDILECEK",
+          "BRAIN IMAGE USB VE VIDEO EXTENDER ADAPTÖRÜ OSRS'YE MONTE EDILECEK",
+          "BRAIN IMAGING ADAPTÖRÜ OSRS'YE MONTE EDILECEK",
+          "MONITÖR / KLAVYE / MOUSE BAĞLANTILARI YAPILACAK",
+          "KAMERA MONITÖRÜ BAĞLANTILARI YAPILACAK",
+          "AUDIO MODÜL / PIL ŞARJ ÜNITESI BAĞLANTISI YAPILACAK",
+          "SAFETY ETIKETI KAPIYA TAKILACAK",
+          "SW YÜKLENECEK",
+          "KONFIGÜRASYON YAPILACAK",
+          "USER DOCUMENTATION YÜKLENECEK",
+          "SP'LER YÜKLENECEK",
+          "SYSTEM TESTLERI YAPILACAK",
+          "EXAM ODASINDAKI METAL HER ŞEY DIŞARI ÇIKARILACAK",
+          "RAMP UP YAPILACAK / SHIMMING YAPILACAK / SON TESTLER YAPILACAK",
+          "MAGNET KAPAKLARI KAPATILACAK",
+          "IATD TAMAMLANACAK"
+        ]
+      }
+    ];
+
+    const storageKey = "kurulum-kontrol-listesi-v1";
+    const totalChecks = checklist.reduce((sum, section) => sum + section.items.length * 2, 0);
+    const allItems = checklist.flatMap(section => section.items.map((text, index) => ({
+      id: `${section.id}-${index + 1}`,
+      sectionId: section.id,
+      sectionTitle: section.title,
+      number: index + 1,
+      text
+    })));
+
+    const defaultState = () => ({
+      meta: {
+        siteName: "",
+        city: "",
+        serial: "",
+        date: new Date().toISOString().slice(0, 10),
+        technician: "",
+        status: "Devam ediyor",
+        generalNote: ""
+      },
+      checks: Object.fromEntries(allItems.map(item => [item.id, { done: false, verified: false, note: "" }])),
+      filter: "all"
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        const base = defaultState();
+        if (!saved) return base;
+        return {
+          meta: { ...base.meta, ...saved.meta },
+          checks: { ...base.checks, ...saved.checks },
+          filter: saved.filter || "all"
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function normalize(text) {
+      return text.toLocaleLowerCase("tr-TR");
+    }
+
+    function renderTabs() {
+      const tabs = document.getElementById("tabs");
+      const buttons = [{ id: "all", title: "Tümü" }, ...checklist.map(section => ({ id: section.id, title: section.title }))];
+      tabs.innerHTML = buttons.map(tab => `
+        <button class="tab" type="button" data-filter="${tab.id}" aria-selected="${state.filter === tab.id}">${tab.title}</button>
+      `).join("");
+      tabs.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => {
+          state.filter = button.dataset.filter;
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function renderMeta() {
+      Object.keys(state.meta).forEach(key => {
+        const input = document.getElementById(key);
+        if (input && input.value !== state.meta[key]) input.value = state.meta[key];
+      });
+    }
+
+    function bindMeta() {
+      Object.keys(state.meta).forEach(key => {
+        const input = document.getElementById(key);
+        input.addEventListener("input", () => {
+          state.meta[key] = input.value;
+          saveState();
+        });
+      });
+    }
+
+    function renderSections() {
+      const search = normalize(document.getElementById("search").value.trim());
+      const sections = document.getElementById("sections");
+      let visibleCount = 0;
+
+      sections.innerHTML = checklist.map(section => {
+        if (state.filter !== "all" && state.filter !== section.id) return "";
+        const items = section.items.map((text, index) => {
+          const id = `${section.id}-${index + 1}`;
+          const itemState = state.checks[id];
+          const haystack = normalize(`${section.title} ${text}`);
+          if (search && !haystack.includes(search)) return "";
+          visibleCount += 1;
+          const cardClass = itemState.verified ? "check-card checked" : itemState.done ? "check-card done" : "check-card";
+          return `
+            <article class="${cardClass}" data-id="${id}">
+              <div class="item-title">
+                <small>${section.title} / ${index + 1}</small>
+                <strong>${escapeHtml(text)}</strong>
+              </div>
+              <div class="toggles">
+                <label class="toggle done-toggle ${itemState.done ? "active" : ""}">
+                  <input type="checkbox" data-field="done" ${itemState.done ? "checked" : ""}>
+                  Yapıldı
+                </label>
+                <label class="toggle check-toggle ${itemState.verified ? "active" : ""}">
+                  <input type="checkbox" data-field="verified" ${itemState.verified ? "checked" : ""}>
+                  Kontrol
+                </label>
+              </div>
+              <details>
+                <summary>Not</summary>
+                <textarea class="note" data-field="note" placeholder="Bu madde için not">${escapeHtml(itemState.note || "")}</textarea>
+              </details>
+            </article>
+          `;
+        }).join("");
+
+        if (!items.trim()) return "";
+        const complete = section.items.reduce((sum, _text, index) => {
+          const item = state.checks[`${section.id}-${index + 1}`];
+          return sum + Number(item.done) + Number(item.verified);
+        }, 0);
+        return `
+          <section class="section" data-section="${section.id}">
+            <div class="section-heading">
+              <h2>${section.title}</h2>
+              <span>${complete} / ${section.items.length * 2}</span>
+            </div>
+            <div class="item-list">${items}</div>
+          </section>
+        `;
+      }).join("");
+
+      document.getElementById("emptyState").style.display = visibleCount ? "none" : "block";
+      sections.querySelectorAll(".check-card").forEach(card => bindCard(card));
+    }
+
+    function bindCard(card) {
+      const id = card.dataset.id;
+      card.querySelectorAll("input[type='checkbox']").forEach(input => {
+        input.addEventListener("change", () => {
+          state.checks[id][input.dataset.field] = input.checked;
+          saveState();
+          render();
+        });
+      });
+      card.querySelector(".note").addEventListener("input", event => {
+        state.checks[id].note = event.target.value;
+        saveState();
+      });
+    }
+
+    function renderProgress() {
+      const completed = Object.values(state.checks).reduce((sum, item) => sum + Number(item.done) + Number(item.verified), 0);
+      const percent = Math.round((completed / totalChecks) * 100);
+      document.getElementById("overallPercent").textContent = `${percent}%`;
+      document.getElementById("progressBar").style.width = `${percent}%`;
+      document.getElementById("progressText").textContent = `${completed} / ${totalChecks}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function render() {
+      renderMeta();
+      renderTabs();
+      renderSections();
+      renderProgress();
+    }
+
+    function reportRows() {
+      return allItems.map(item => ({
+        Bolum: item.sectionTitle,
+        Sira: item.number,
+        Madde: item.text,
+        Yapildi: state.checks[item.id].done ? "Evet" : "Hayir",
+        Kontrol: state.checks[item.id].verified ? "Evet" : "Hayir",
+        Not: state.checks[item.id].note || ""
+      }));
+    }
+
+    function download(filename, type, content) {
+      const blob = new Blob([content], { type });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function csvValue(value) {
+      return `"${String(value).replaceAll('"', '""')}"`;
+    }
+
+    function exportCsv() {
+      const rows = reportRows();
+      const header = Object.keys(rows[0]);
+      const csv = [
+        header.map(csvValue).join(","),
+        ...rows.map(row => header.map(key => csvValue(row[key])).join(","))
+      ].join("\n");
+      download(`kurulum-checklist-${state.meta.date || "rapor"}.csv`, "text/csv;charset=utf-8", "\ufeff" + csv);
+    }
+
+    function shareText() {
+      const rows = reportRows();
+      const done = rows.filter(row => row.Yapildi === "Evet").length;
+      const checked = rows.filter(row => row.Kontrol === "Evet").length;
+      const missing = rows.filter(row => row.Yapildi !== "Evet" || row.Kontrol !== "Evet");
+      const lines = [
+        "Kurulum Kontrol Listesi",
+        `Kurum: ${state.meta.siteName || "-"}`,
+        `Şehir: ${state.meta.city || "-"}`,
+        `Sistem / Seri No: ${state.meta.serial || "-"}`,
+        `Tarih: ${state.meta.date || "-"}`,
+        `Teknisyen: ${state.meta.technician || "-"}`,
+        `Durum: ${state.meta.status || "-"}`,
+        `Yapıldı: ${done} / ${allItems.length}`,
+        `Kontrol edildi: ${checked} / ${allItems.length}`,
+        "",
+        "Eksik / açık maddeler:",
+        ...(missing.length ? missing.map(row => `${row.Bolum} ${row.Sira}: ${row.Madde}`) : ["Yok"]),
+        "",
+        `Genel not: ${state.meta.generalNote || "-"}`
+      ];
+      return lines.join("\n");
+    }
+
+    async function shareReport() {
+      const text = shareText();
+      if (navigator.share) {
+        await navigator.share({ title: "Kurulum Kontrol Listesi", text });
+      } else {
+        await navigator.clipboard.writeText(text);
+        alert("Rapor panoya kopyalandı.");
+      }
+    }
+
+    function resetChecklist() {
+      if (!confirm("Yeni kurulum için mevcut işaretler ve notlar temizlensin mi?")) return;
+      state = defaultState();
+      saveState();
+      render();
+    }
+
+    document.getElementById("search").addEventListener("input", renderSections);
+    document.getElementById("csvBtn").addEventListener("click", exportCsv);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("shareBtn").addEventListener("click", shareReport);
+    document.getElementById("resetBtn").addEventListener("click", resetChecklist);
+
+    bindMeta();
+    render();
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+</body>
+</html>
